@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trading App Prototype | Genious Group</title>
+  <style>
+    :root {
+      --page: #eef2f7;
+      --surface: #ffffff;
+      --surface-alt: #f7f9fc;
+      --shell: #1a2a45;
+      --ink: #1f2d3d;
+      --muted: #66758a;
+      --primary: #2f63f6;
+      --primary-deep: #214bd1;
+      --positive: #1ba560;
+      --warning: #b05b12;
+      --warning-bg: #f6e7cf;
+      --border: #d7e1ee;
+      --danger: #c63f30;
+      --nav: #8793a7;
+      --shadow: 0 28px 70px rgba(18, 33, 58, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #f7f9fc 0%, #edf2f8 56%, #e7edf5 100%);
+      color: var(--ink);
+    }
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .device {
+      width: min(100%, 430px);
+      min-height: min(880px, calc(100dvh - 32px));
+      max-height: calc(100dvh - 32px);
+      background: var(--surface);
+      border-radius: 38px;
+      border: 8px solid var(--shell);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .apphead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 22px 12px;
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .disclaimer {
+      margin: 0 22px 16px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--warning);
+      background: var(--warning-bg);
+    }
+    .screen {
+      flex: 1;
+      overflow: auto;
+      padding: 0 22px 18px;
+      scrollbar-width: thin;
+    }
+    .screen::-webkit-scrollbar { width: 8px; }
+    .screen::-webkit-scrollbar-thumb { background: #d3dbe8; border-radius: 10px; }
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .balance {
+      padding: 18px 16px;
+      background: #182f60;
+      color: #ffffff;
+      border: none;
+    }
+    .balance-label { margin: 0 0 8px; font-size: 12px; color: rgba(255,255,255,0.78); }
+    .balance-value { margin: 0 0 10px; font-size: clamp(32px, 8vw, 46px); line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+    .positive { color: var(--positive); font-weight: 700; }
+    .balance .positive { color: #5fe199; }
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .action {
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      text-align: left;
+      padding: 12px 14px;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    .action .action-icon {
+      display: inline-block;
+      color: var(--primary);
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .action strong { display: block; font-size: 14px; }
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 96px;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 10px;
+    }
+    .section-title h2, .screen-heading {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .text-button {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    input, select, button {
+      font: inherit;
+    }
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .primary-button, .secondary-button, .danger-button, .search-button {
+      min-height: 46px;
+      border-radius: 14px;
+      padding: 11px 14px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-button, .search-button {
+      color: #fff;
+      background: var(--primary);
+    }
+    .primary-button:hover, .search-button:hover { background: var(--primary-deep); }
+    .secondary-button {
+      color: var(--primary);
+      background: #fff;
+      border-color: var(--primary);
+    }
+    .danger-button { color: #fff; background: var(--danger); }
+    .asset {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .asset + .asset { border-top: 1px solid var(--border); }
+    .coin {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #f2f5fa;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 24px;
+    }
+    .asset p { margin: 0; }
+    .asset-name { font-size: 14px; font-weight: 800; }
+    .subtle { color: var(--muted); font-size: 12px; margin-top: 4px !important; }
+    .price { text-align: right; font-size: 13px; font-weight: 800; }
+    .price span { display: block; margin-top: 4px; color: var(--positive); font-size: 12px; }
+    .screen-intro {
+      margin: 6px 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .segment button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .segment .selected {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(22, 40, 82, 0.08);
+    }
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .summary {
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .summary p {
+      margin: 0 0 9px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .summary p:last-child { margin-bottom: 0; font-weight: 800; }
+    .notice {
+      margin: 10px 0 14px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border-left: 3px solid #f1a436;
+      background: var(--warning-bg);
+      color: var(--warning);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 10px 0 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .checkbox input { width: 16px; min-height: 16px; margin-top: 2px; }
+    .full { width: 100%; }
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .toggle-card { padding: 14px; }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .toggle {
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      padding: 3px;
+      background: var(--primary);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .toggle span {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      display: block;
+    }
+    .chat {
+      height: 310px;
+      overflow: auto;
+      border-radius: 16px;
+      background: var(--surface-alt);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .bubble {
+      max-width: 84%;
+      margin-bottom: 9px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .assistant { background: #fff; border: 1px solid var(--border); }
+    .user { margin-left: auto; color: #fff; background: var(--primary); }
+    .chat-input {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      gap: 8px;
+    }
+    .center { text-align: center; }
+    .success-mark {
+      width: 58px;
+      height: 58px;
+      margin: 12px auto;
+      border-radius: 50%;
+      background: #e9fbf2;
+      color: var(--positive);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 800;
+    }
+    .meta {
+      margin: 8px 0 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      padding: 10px 10px 14px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 60px;
+      border: 0;
+      background: transparent;
+      color: var(--nav);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-item .nav-icon {
+      display: block;
+      line-height: 1;
+      font-size: 20px;
+    }
+    .nav-item.active { color: var(--primary); }
+    .status-icons { letter-spacing: 0.04em; }
+    @media (max-width: 520px) {
+      .app-shell { padding: 0; }
+      .device {
+        width: 100%;
+        min-height: 100dvh;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .screen { padding-bottom: 20px; }
+    }
+    @media (max-height: 740px) {
+      .device { min-height: 100dvh; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="device" aria-label="Responsive mobile trading application prototype">
+      <div class="statusbar" aria-hidden="true">
+        <span>9:41</span>
+        <span class="status-icons">●●● 5G</span>
+      </div>
+      <header class="apphead">
+        <div>
+          <p class="eyebrow">Demo account</p>
+          <h1>Trading App</h1>
+        </div>
+        <button class="icon-button" aria-label="Open notifications">◔</button>
+      </header>
+      <p class="disclaimer">Educational prototype only. Trading involves risk. Not financial advice.</p>
+      <section id="screen" class="screen" aria-live="polite"></section>
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <button class="nav-item" data-view="dashboard"><span class="nav-icon">⌂</span><span>Home</span></button>
+        <button class="nav-item" data-view="trade"><span class="nav-icon">◫</span><span>Trade</span></button>
+        <button class="nav-item" data-view="transfer"><span class="nav-icon">⇄</span><span>Transfer</span></button>
+        <button class="nav-item" data-view="automate"><span class="nav-icon">◎</span><span>Automate</span></button>
+        <button class="nav-item" data-view="support"><span class="nav-icon">◌</span><span>Help</span></button>
+      </nav>
+    </section>
+  </main>
+  <script>
+    const state = {
+      view: new URLSearchParams(location.search).get('view') || 'dashboard',
+      action: 'Buy',
+      tradeReviewed: false,
+      transferReviewed: false,
+      automationReviewed: false,
+      confirmed: ''
+    };
+
+    const screen = document.getElementById('screen');
+    const navButtons = document.querySelectorAll('.nav-item');
+
+    function dollars(number) {
+      return new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: number % 1 === 0 ? 0 : 2 }).format(number);
+    }
+
+    function cardAsset(symbol, name, value, movement) {
+      return `
+        <div class="asset">
+          <span class="coin">${symbol.substring(0,1)}</span>
+          <div>
+            <p class="asset-name">${name}</p>
+            <p class="subtle">${symbol}</p>
+          </div>
+          <p class="price">${dollars(value)}<span>${movement}</span></p>
+        </div>`;
+    }
+
+    function confirmation(title, detail, body) {
+      return `
+        <div class="center">
+          <div class="success-mark">✓</div>
+          <h2 class="screen-heading">${title}</h2>
+          <p class="meta">${detail}</p>
+        </div>
+        <div class="card">
+          <p class="screen-intro">${body}</p>
+          <button class="secondary-button full" data-go="dashboard">Return to dashboard</button>
+        </div>`;
+    }
+
+    function dashboardView() {
+      return `
+        <div class="card balance">
+          <p class="balance-label">Portfolio value</p>
+          <p class="balance-value">${dollars(12430.60)}</p>
+          <span class="positive">+ ${dollars(231.40)} today &nbsp;&nbsp; 1.90%</span>
+        </div>
+        <div class="grid-two">
+          <button class="action" data-go="trade"><span class="action-icon">↗</span><strong>Buy or Sell</strong></button>
+          <button class="action" data-go="transfer"><span class="action-icon">⇄</span><strong>Transfer funds</strong></button>
+        </div>
+        <div class="search-row">
+          <input aria-label="Search shares or crypto" placeholder="Search shares or crypto">
+          <button class="search-button" data-go="trade">Search</button>
+        </div>
+        <div class="section-title"><h2>Watchlist</h2><button class="text-button">See all</button></div>
+        <div class="card">
+          ${cardAsset('AAPL','Apple',295.60,'+ 1.42%')}
+          ${cardAsset('BTC','Bitcoin',103210,'+ 2.18%')}
+          ${cardAsset('CBA','Commonwealth Bank',179.24,'+ 0.61%')}
+        </div>`;
+    }
+
+    function tradeView() {
+      if (state.confirmed === 'trade') {
+        return confirmation('Order submitted', 'Market order for 2 AAPL units', 'A confirmation receipt has been saved in Orders. You can cancel until execution starts.');
+      }
+      return `
+        <h2 class="screen-heading">Buy or sell</h2>
+        <p class="screen-intro">Review the estimated amount and risk notice before placing an order.</p>
+        <div class="segment">
+          <button id="buy" class="${state.action === 'Buy' ? 'selected' : ''}">Buy</button>
+          <button id="sell" class="${state.action === 'Sell' ? 'selected' : ''}">Sell</button>
+        </div>
+        <div class="field"><label for="asset">Asset</label><select id="asset"><option>Apple Inc. · AAPL</option><option>Bitcoin · BTC</option><option>Commonwealth Bank · CBA</option></select></div>
+        <div class="grid-two">
+          <div class="field"><label for="units">Units</label><input id="units" value="2"></div>
+          <div class="field"><label for="order">Order type</label><select id="order"><option>Market</option><option>Limit</option></select></div>
+        </div>
+        <div class="summary">
+          <p><span>Estimated unit price</span><span>${dollars(295.60)}</span></p>
+          <p><span>Brokerage fee</span><span>${dollars(5)}</span></p>
+          <p><span>Estimated total</span><span>${dollars(596.20)}</span></p>
+        </div>
+        <p class="notice">Prices may change before execution. Your capital is at risk. Confirm only after you understand the product.</p>
+        ${state.tradeReviewed ? `
+          <label class="checkbox"><input type="checkbox" checked> I understand the risk and want to place this order.</label>
+          <div class="button-row"><button class="secondary-button" data-go="dashboard">Cancel</button><button class="primary-button" id="place-order">Place order</button></div>
+        ` : `<button class="primary-button full" id="review-order">Review order</button>`}`;
+    }
+
+    function transferView() {
+      if (state.confirmed === 'transfer') {
+        return confirmation('Transfer requested', 'To Everyday Savings ending in 0471', `${dollars(400)} should arrive within the stated processing time.`);
+      }
+      return `
+        <h2 class="screen-heading">Transfer funds</h2>
+        <p class="screen-intro">A separate review step prevents sending money to the wrong account.</p>
+        <div class="field"><label for="from">From</label><select id="from"><option>Trading Cash · Available ${dollars(1840)}</option></select></div>
+        <div class="field"><label for="to">To verified bank account</label><select id="to"><option>Everyday Savings · ending in 0471</option><option>Add a new account</option></select></div>
+        <div class="field"><label for="amount">Amount</label><input id="amount" value="400.00"></div>
+        <p class="notice">Only send funds to an account you recognise. New bank accounts require verification before transfer.</p>
+        ${state.transferReviewed ? `
+          <div class="summary">
+            <p><span>Destination</span><span>ending in 0471</span></p>
+            <p><span>Amount</span><span>${dollars(400)}</span></p>
+            <p><span>Fee</span><span>${dollars(0)}</span></p>
+          </div>
+          <div class="button-row"><button class="secondary-button" id="edit-transfer">Edit</button><button class="primary-button" id="confirm-transfer">Confirm transfer</button></div>
+        ` : `<button class="primary-button full" id="review-transfer">Review transfer</button>`}`;
+    }
+
+    function automateView() {
+      if (state.confirmed === 'automate') {
+        return confirmation('Automation active', 'Monthly ETF purchase with safety limits', 'You can pause or edit this rule at any time from Automate.');
+      }
+      return `
+        <h2 class="screen-heading">Automated trading</h2>
+        <p class="screen-intro">Create a rule with clear limits and an immediate pause control.</p>
+        <div class="card toggle-card">
+          <div class="toggle-row"><span>Rule active</span><span class="toggle"><span></span></span></div>
+          <div class="field"><label for="strategy">Strategy</label><select id="strategy"><option>Monthly diversified ETF purchase</option></select></div>
+          <div class="grid-two">
+            <div class="field"><label for="limit">Maximum amount</label><input id="limit" value="$150"></div>
+            <div class="field"><label for="stop">Loss alert</label><input id="stop" value="5%"></div>
+          </div>
+        </div>
+        <p class="notice">Automation does not guarantee returns. You remain responsible for all active rules and can pause them immediately.</p>
+        ${state.automationReviewed ? `
+          <label class="checkbox"><input type="checkbox" checked> I have reviewed the limit and understand the risk.</label>
+          <div class="button-row"><button class="danger-button">Pause now</button><button class="primary-button" id="activate-rule">Activate</button></div>
+        ` : `<button class="primary-button full" id="review-rule">Review safety settings</button>`}`;
+    }
+
+    function supportView() {
+      return `
+        <h2 class="screen-heading">Support chatbot</h2>
+        <p class="screen-intro">Find explanations and navigation help without receiving personal investment recommendations.</p>
+        <div class="chat">
+          <div class="bubble assistant">Hello. I can explain order types, transfer steps, and risk notices. I cannot recommend what to buy.</div>
+          <div class="bubble user">What is a limit order?</div>
+          <div class="bubble assistant">A limit order is only executed at your selected price or better. It may not be filled if the market never reaches that price.</div>
+          <div class="bubble assistant">Need personal advice? Speak with a qualified adviser.</div>
+        </div>
+        <div class="chat-input"><input aria-label="Type a support question" placeholder="Ask about a feature"><button class="primary-button">Send</button></div>`;
+    }
+
+    const views = {
+      dashboard: dashboardView,
+      trade: tradeView,
+      transfer: transferView,
+      automate: automateView,
+      support: supportView
+    };
+
+    function setView(view) {
+      state.view = view;
+      if (state.confirmed && view !== state.view) state.confirmed = '';
+      render();
+    }
+
+    function bindScreenActions() {
+      screen.querySelectorAll('[data-go]').forEach((button) => {
+        button.addEventListener('click', () => {
+          state.confirmed = '';
+          state.view = button.dataset.go;
+          render();
+        });
+      });
+      const buy = document.getElementById('buy');
+      const sell = document.getElementById('sell');
+      const reviewOrder = document.getElementById('review-order');
+      const placeOrder = document.getElementById('place-order');
+      const reviewTransfer = document.getElementById('review-transfer');
+      const editTransfer = document.getElementById('edit-transfer');
+      const confirmTransfer = document.getElementById('confirm-transfer');
+      const reviewRule = document.getElementById('review-rule');
+      const activateRule = document.getElementById('activate-rule');
+      if (buy) buy.addEventListener('click', () => { state.action = 'Buy'; render(); });
+      if (sell) sell.addEventListener('click', () => { state.action = 'Sell'; render(); });
+      if (reviewOrder) reviewOrder.addEventListener('click', () => { state.tradeReviewed = true; render(); });
+      if (placeOrder) placeOrder.addEventListener('click', () => { state.confirmed = 'trade'; render(); });
+      if (reviewTransfer) reviewTransfer.addEventListener('click', () => { state.transferReviewed = true; render(); });
+      if (editTransfer) editTransfer.addEventListener('click', () => { state.transferReviewed = false; render(); });
+      if (confirmTransfer) confirmTransfer.addEventListener('click', () => { state.confirmed = 'transfer'; render(); });
+      if (reviewRule) reviewRule.addEventListener('click', () => { state.automationReviewed = true; render(); });
+      if (activateRule) activateRule.addEventListener('click', () => { state.confirmed = 'automate'; render(); });
+    }
+
+    function render() {
+      navButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.view === state.view));
+      screen.innerHTML = views[state.view]();
+      bindScreenActions();
+    }
+
+    navButtons.forEach((btn) => btn.addEventListener('click', () => {
+      state.confirmed = '';
+      state.view = btn.dataset.view;
+      render();
+    }));
+
+    render();
+  </script>
+</body>
+</html>
